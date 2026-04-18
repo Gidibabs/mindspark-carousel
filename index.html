@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindSpark Instagram Carousel</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Manrope',sans-serif;background:#0d1117;display:flex;flex-direction:column;align-items:center;padding:32px 16px 48px;gap:20px;min-height:100vh;}
+h1{color:#EF8354;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;}
+.ctr{color:#4a5a65;font-size:12px;font-weight:500;min-width:60px;text-align:center;}
+.nbtn{width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.nbtn:hover{background:rgba(239,131,84,.25);border-color:#EF8354;}
+.nbtn:disabled{opacity:.2;pointer-events:none;}
+.pips{display:flex;gap:5px;align-items:center;}
+.pip{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.2);cursor:pointer;transition:all .25s;}
+.pip.on{background:#EF8354;width:18px;}
+
+.dl-btn{background:#EF8354;color:#022B3A;border:none;padding:12px 28px;border-radius:8px;font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:opacity .2s;}
+.dl-btn:hover{opacity:.88;}
+.dl-btn:disabled{opacity:.5;cursor:default;}
+
+.slide-wrap{position:relative;}
+
+/* ── SLIDE DIMENSIONS: 1080×1350 scaled to 360×450 for screen ── */
+.slide{width:360px;height:450px;border-radius:18px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.55);}
+
+.accent{position:absolute;top:0;left:0;right:0;height:4px;z-index:2;}
+.dots-bg{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;}
+.inner{position:relative;z-index:1;padding:28px 28px 24px;display:flex;flex-direction:column;height:100%;}
+.logo-img{height:28px;width:auto;display:block;flex-shrink:0;}
+.qmark{font-size:80px;font-weight:800;line-height:.72;font-family:Georgia,serif;margin-top:8px;flex-shrink:0;}
+.qtext{font-size:15px;font-weight:500;line-height:1.68;flex:1;display:flex;align-items:center;margin-top:-14px;}
+.divider{height:1px;margin:16px 0 13px;flex-shrink:0;}
+.bottom{display:flex;align-items:flex-end;justify-content:space-between;flex-shrink:0;}
+.author-name{font-size:12px;font-weight:700;}
+.author-org{font-size:9px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:#1F7A8C;margin-top:3px;}
+.rating{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+.stars{display:flex;gap:2px;font-size:13px;line-height:1;}
+.rlabel{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#EF8354;line-height:1;}
+
+.dark{background:#022B3A;}
+.dark .accent{background:linear-gradient(90deg,#EF8354,#1F7A8C);}
+.dark .qmark,.mid .qmark{color:#EF8354;opacity:.09;}
+.dark .divider{background:rgba(255,255,255,.08);}
+.dark .qtext,.mid .qtext{color:rgba(255,255,255,.91);}
+.dark .author-name,.mid .author-name{color:rgba(255,255,255,.9);}
+.dark .star-on,.mid .star-on{color:#EF8354;}
+.dark .star-off,.mid .star-off{color:rgba(255,255,255,.18);}
+
+.mid{background:#031f2b;}
+.mid .accent{background:#1F7A8C;}
+.mid .divider{background:rgba(255,255,255,.07);}
+
+.lite{background:#BFDBF7;}
+.lite .accent{background:#022B3A;}
+.lite .qmark{color:#022B3A;opacity:.07;}
+.lite .divider{background:rgba(2,43,58,.1);}
+.lite .qtext{color:#022B3A;}
+.lite .author-name{color:#022B3A;}
+.lite .star-on{color:#EF8354;}
+.lite .star-off{color:rgba(2,43,58,.15);}
+
+/* COVER */
+.cover{background:#022B3A;}
+.cover-geo::before{content:'';position:absolute;width:440px;height:440px;border-radius:50%;border:1px solid rgba(31,122,140,.18);top:-100px;right:-100px;}
+.cover-geo::after{content:'';position:absolute;width:280px;height:280px;border-radius:50%;border:1px solid rgba(239,131,84,.12);bottom:-40px;left:-60px;}
+.cover-main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;position:relative;z-index:1;}
+.cover-eye{font-size:9px;font-weight:700;color:#1F7A8C;letter-spacing:2.5px;text-transform:uppercase;}
+.cover-h{font-size:32px;font-weight:800;line-height:1.06;color:#fff;letter-spacing:-.5px;}
+.cover-h span{color:#EF8354;}
+.cover-div{width:32px;height:2px;background:#EF8354;border-radius:2px;}
+.cover-sub{font-size:12px;color:rgba(255,255,255,.45);line-height:1.6;max-width:220px;}
+.cover-pill{display:inline-block;background:rgba(239,131,84,.14);border:1px solid rgba(239,131,84,.35);color:#EF8354;font-size:10px;font-weight:600;padding:6px 14px;border-radius:20px;letter-spacing:.5px;align-self:flex-start;}
+.cover-foot{font-size:9px;color:rgba(255,255,255,.18);font-weight:500;letter-spacing:1px;position:relative;z-index:1;}
+
+/* CTA */
+.cta{background:#EF8354;}
+.cta-inner{padding:28px 28px 24px;display:flex;flex-direction:column;height:100%;justify-content:space-between;}
+.cta-tag{font-size:9px;font-weight:700;color:#fff;letter-spacing:2px;text-transform:uppercase;}
+.cta-h{font-size:30px;font-weight:800;color:#022B3A;line-height:1.06;letter-spacing:-.5px;margin-top:12px;}
+.cta-div{width:28px;height:2px;background:#022B3A;border-radius:2px;margin:14px 0;}
+.cta-sub{font-size:12px;font-weight:500;color:rgba(2,43,58,.68);line-height:1.6;}
+.cta-bot{display:flex;justify-content:space-between;align-items:center;}
+.cta-url{font-size:11px;font-weight:600;color:rgba(2,43,58,.55);}
+.cta-tagline{font-size:9px;font-weight:500;color:rgba(2,43,58,.4);letter-spacing:1.5px;text-transform:uppercase;}
+
+.hint{color:#2a3a45;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:500;}
+.progress{color:#4a5a65;font-size:10px;font-weight:500;text-align:center;}
+</style>
+</head>
+<body>
+
+<h1>MindSpark — Instagram Carousel</h1>
+
+<div class="controls">
+  <button class="nbtn" id="bp" onclick="go(-1)">&#8249;</button>
+  <div class="pips" id="pips"></div>
+  <button class="nbtn" id="bn" onclick="go(1)">&#8250;</button>
+</div>
+
+<div class="ctr" id="ctr">1 / 12</div>
+<div class="slide-wrap"><div id="slideEl"></div></div>
+
+<button class="dl-btn" id="dlBtn" onclick="downloadAll()">Download All 12 Slides</button>
+<div class="progress" id="prog"></div>
+<div class="hint">Opens as separate PNG files · 1080 × 1350px</div>
+
+<script>
+const DL="data:image/svg+xml;base64,PHN2ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MzAuNjQgMjcxLjE1Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2JmZGJmNzt9LmNscy0ye2ZpbGw6IzFmN2E4Yzt9LmNscy0ze2ZpbGw6I2VmODM1NDt9PC9zdHlsZT48L2RlZnM+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMjQwLjg2LDE5MC41bC0xNC0yOS43M3EtLjE3LS4zNi0uMzYtLjg3Yy0uMTMtLjM1LS4yNy0uNzEtLjQtMS4wOCwwLC4zMi4wNS42Ny4wNiwxLjA2czAsLjcxLDAsMXYyOC42OUgyMTQuNjlWMTMzLjY4aDExLjU3bDEzLjQ5LDI5LjczYy4yOS41OC41NCwxLjE1Ljc1LDEuNjlzLjQyLDEuMTMuNiwxLjc0Yy4yMi0uNjEuNDMtMS4yMS42NC0xLjc4cy40NC0xLjEyLjY4LTEuNjVsMTMuODQtMjkuNzNIMjY3djU1Ljg2SDI1NS41MVYxNTkuNzJhOCw4LDAsMCwxLDAtLjk0Yy0uMTQuMzItLjI4LjY1LS40Miwxcy0uMjkuNjUtLjQyLjkxWiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTI4MS42NCwxNDQuNDFhNi4zOSw2LjM5LDAsMCwxLTYuMzQtNi4zNCw2LDYsMCwwLDEsMS44NS00LjQzLDYuMTYsNi4xNiwwLDAsMSw0LjQ5LTEuODMsNi4yNyw2LjI3LDAsMCwxLDQuNTcsMS43OSw2LDYsMCwwLDEsMS44MSw0LjQ3LDYuMzIsNi4zMiwwLDAsMS02LjM4LDYuMzRabS01LjQ3LDQ1LjEzVjE0OC43NmgxMXY0MC43OFoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0yOTYuMjQsMTg5LjU0VjE0OC43NmgxMXYzLjgzYTEyLjQ4LDEyLjQ4LDAsMCwxLDQuNzMtMy41OSwxNS44LDE1LjgsMCwwLDEsNi4zMi0xLjE5cTYuNjcsMCwxMC40Miw0LjEzdDMuNzUsMTEuNTF2MjYuMDloLTExVjE2OGMwLTMuNC0uNTQtNS44NS0xLjYtNy4zNnMtMi44MS0yLjI1LTUuMjMtMi4yNS00LjQzLjc2LTUuNjIsMi4yOS0xLjgsMy45Mi0xLjgsNy4xNnYyMS43NVoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0zNTUuODksMTkwLjVxLTgsMC0xMi4zNy01LjY1dC00LjQzLTE1Ljc0QTI3LjIyLDI3LjIyLDAsMCwxLDM0MS4yMiwxNThhMTcuODEsMTcuODEsMCwwLDEsNS45NS03LjUsMTQuODgsMTQuODgsMCwwLDEsOC44NC0yLjY5LDEwLjE1LDEwLjE1LDAsMCwxLDguNDIsNHYtMTVsMTEtNC45NHY1Ny42MWgtMTF2LTMuMzlRMzYxLjg3LDE5MC41LDM1NS44OSwxOTAuNVpNMzU3LjcyLDE4MGExMCwxMCwwLDAsMCw0LS43MSw2LjY0LDYuNjQsMCwwLDAsMi42Ni0yLjI0di0xNS42YTcuMjIsNy4yMiwwLDAsMC0yLjktMi4yNSw5LjEsOS4xLDAsMCwwLTMuODEtLjgyLDYuNTYsNi41NiwwLDAsMC01LjY0LDIuNzdxLTIsMi43Ny0yLDhhMTcuMzMsMTcuMzMsMCwwLDAsLjg4LDUuOTUsNy42NSw3LjY1LDAsMCwwLDIuNTksMy42NUE3LDcsMCwwLDAsMzU3LjcyLDE4MFoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik00MDMuMzYsMTkwLjVhMjQsMjQsMCwwLDEtOS43My0xLjkyLDIxLjMxLDIxLjMxLDAsMCwxLTcuNTItNS40NiwyNC4xOCwyNC4xOCwwLDAsMS00Ljc3LTguNDZsMTAuMy0zLjg3YTE3LjQ3LDE3LjQ3LDAsMCwwLDUsNi40LDExLDExLDAsMCwwLDcsMi40OSwxMS40MSwxMS40MSwwLDAsMCw2LjM5LTEuNTksNS4yMyw1LjIzLDAsMCwwLDIuMzktNC42M0E0LjU3LDQuNTcsMCwwLDAsNDExLDE3MGExMi4xOSwxMi4xOSwwLDAsMC0zLjg0LTIuMzdxLTIuNDMtMS01LjU4LTIuMDZjLTIuMDgtLjY5LTQuMTgtMS40Ni02LjMtMi4yOWEyNy42OSwyNy42OSwwLDAsMS01Ljg3LTMuMTQsMTQuMjIsMTQuMjIsMCwwLDEtNC4yOS00Ljc2LDE0LjUxLDE0LjUxLDAsMCwxLTEuNjEtNy4xNywxNC4xOSwxNC4xOSwwLDAsMSwyLjI1LTcuNzYsMTUuODIsMTUuODIsMCwwLDEsNi41NC01LjY0LDIzLjM1LDIzLjM1LDAsMCwxLDEwLjQtMi4xMiwyMS40MSwyMS40MSwwLDAsMSw4LjkzLDEuNzgsMTgsMTgsMCwwLDEsNi40Nyw0LjgxLDE3LjcxLDE3LjcxLDAsMCwxLDMuNTksNi44MmwtMTAuMjIsMy4zOWExMS4zNCwxMS4zNCwwLDAsMC0zLjMzLTQuMjcsMTEuNjYsMTEuNjYsMCwwLDAtMTEuMzMtLjQ2LDQuMTUsNC4xNSwwLDAsMC0xLjg1LDMuNjUsMy40MywzLjQzLDAsMCwwLDEuMjUsMi42NiwxMiwxMiwwLDAsMCwzLjQ3LDJjMS40OC41OSwzLjE4LDEuMjEsNS4wOSwxLjg4cTMuNDMsMS4xNiw2LjgyLDIuNTVhMjkuNDMsMjkuNDMsMCwwLDEsNi4xNywzLjQzLDE2LjM2LDE2LjM2LDAsMCwxLDMuMzcsMjEuNzUsMTcuMjgsMTcuMjgsMCwwLDEtNy4zNiw1LjhBMjYuMDYsMjYuMDYsMCwwLDEsNDAzLjM2LDE5MC41WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTQzMC41MywyMDUuNzR2LTU3aDExdjIuODhhMTAuMTYsMTAuMTYsMCwwLDEsOC40Ni0zLjgzLDE1LjY5LDE1LjY5LDAsMCwxLDksMi41NywxNi4zMywxNi4zMywwLDAsMSw1LjgzLDcuMzYsMjkuMywyOS4zLDAsMCwxLDIsMTEuNDUsMjcuMjUsMjcuMjUsMCwwLDEtMi4xMywxMS4xNywxNy41NywxNy41NywwLDAsMS02LDcuNDYsMTUuMTUsMTUuMTUsMCwwLDEtOC45MywyLjY4LDExLjI5LDExLjI5LDAsMCwxLTQuNzctMSw5LjcsOS43LDAsMCwxLTMuNTctMi43OXYxNFpNNDQ4LjEzLDE4MGE2LjYyLDYuNjIsMCwwLDAsNS43My0yLjgzYzEuMzQtMS44OSwyLTQuNTMsMi03Ljk0cy0uNjctNi4xNi0yLThhNi42MSw2LjYxLDAsMCwwLTUuNzQtMi44MSw5LjE5LDkuMTksMCwwLDAtMy43NS43LDguMDYsOC4wNiwwLDAsMC0yLjg3LDIuMTd2MTUuNzJhNS4xMiw1LjEyLDAsMCwwLDIuNTUsMi4yQTkuOCw5LjgsMCwwLDAsNDQ4LjEzLDE4MFoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik00ODYsMTkwLjVxLTYuNywwLTEwLjYxLTMuNTlhMTIuNTMsMTIuNTMsMCwwLDEtMy45MS05LjcsMTIsMTIsMCwwLDEsMi4wNS03LDEzLjQxLDEzLjQxLDAsMCwxLDUuNzMtNC42NSwyMC42NSwyMC42NSwwLDAsMSw4LjU0LTEuNjYsMjguNzIsMjguNzIsMCwwLDEsNSwuNDRBMTcuMzYsMTcuMzYsMCwwLDEsNDk3LDE2NS42di0yLjQzYTUuNyw1LjcsMCwwLDAtMS44NS00LjYxLDguMSw4LjEsMCwwLDAtNS4zNy0xLjU4LDE5LjA1LDE5LjA1LDAsMCwwLTYuMTYsMS4wOCwyOS4zLDI5LjMsMCwwLDAtNi41MywzLjI3bC0zLjM1LTguNWEyOS4yNiwyOS4yNiwwLDAsMSw4LjA4LTMuNzMsMzIuMzMsMzIuMzMsMCwwLDEsOS0xLjI5cTguNSwwLDEyLjczLDMuOTV0NC4yMywxMS44MXYyNkg0OTd2LTMuMTFhMTIuNywxMi43LDAsMCwxLTQuNzYsM0ExOCwxOCwwLDAsMSw0ODYsMTkwLjVabTIuNzEtOS4xOGExMi4xNCwxMi4xNCwwLDAsMCw0LjQ5LS44NCwxMS41OCwxMS41OCwwLDAsMCwzLjgxLTIuNDNWMTc0YTE1LjMzLDE1LjMzLDAsMCwwLTMuNTEtMS4wOCwyMS4wNiwyMS4wNiwwLDAsMC0zLjkxLS4zNiwxMC4zNCwxMC4zNCwwLDAsMC01LjQ0LDEuMjIsMy44LDMuOCwwLDAsMC0yLDMuNDEsMy40MywzLjQzLDAsMCwwLDEuNzIsMy4wNUE4LjkzLDguOTMsMCwwLDAsNDg4Ljc0LDE4MS4zMloiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik01MTYuMjcsMTg5LjU0VjE0OC43NmgxMXY0LjA3YTguNDYsOC40NiwwLDAsMSwzLjM4LTMuNTcsOS4wOCw5LjA4LDAsMCwxLDQuOC0xLjQ1LDEwLjE0LDEwLjE0LDAsMCwxLDcuNjYsMy4yN2wtMS40NywxMGExMS40NCwxMS40NCwwLDAsMC0zLjM1LTIuMTEsMTAuMTYsMTAuMTYsMCwwLDAtMy41OS0uNiw3LjI0LDcuMjQsMCwwLDAtNCwxLjA2LDYuNjQsNi42NCwwLDAsMC0yLjU0LDMuMDksMTIuNDYsMTIuNDYsMCwwLDAtLjg4LDQuOTF2MjIuMVoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik01NDYuNjgsMTg5LjU0VjEzN2wxMS01LjF2MjcuNjFsMTAuNjktMTAuNzhoMTNsLTEyLjE3LDExLjkzTDU4NCwxODkuNTRINTcyLjA5bC0xMS4wOS0yMS0zLjM1LDMuMjN2MTcuOFoiLz48cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik04Mi4zMSwxMDIuNjgsNDYuNjIsMTkzLjE2bDMyLjA5LDAsMTAuOC0yOC4zOCwzMC42OSw3MC4xNCwxNy00MS44MS0zNi4wNi05MC40OEExMC4xNSwxMC4xNSwwLDAsMCw4Mi4zMSwxMDIuNjhaIi8+PHBhdGggY2xhc3M9ImNscy0yIiBkPSJNMTM2LjMzLDEwMmwtOS40NiwxOS42MywyOS4wNyw3MS41NmgzNi4xN2wtMzcuMjUtOTAuNjNBMTAuMTUsMTAuMTUsMCwwLDAsMTM2LjMzLDEwMloiLz48cGF0aCBjbGFzcz0iY2xzLTMiIGQ9Ik0xNjksNTcuNjFBMjUsMjUsMCwwLDAsMTQ1LjUzLDgwYTI1LDI1LDAsMCwwLTIzLjYxLTIyLjQyQTI0LjkyLDI0LjkyLDAsMCwwLDE0NS4zOSwzNi4yLDI0Ljg1LDI0Ljg1LDAsMCwwLDE2OSw1Ny42MVoiLz48L3N2Zz4=";
+const LL="data:image/svg+xml;base64,PHN2ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MzAuNjQgMjcxLjE1Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6IzAyMmIzYTt9LmNscy0ye2ZpbGw6IzFmN2E4Yzt9LmNscy0ze2ZpbGw6I2VmODM1NDt9PC9zdHlsZT48L2RlZnM+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMjQwLjg2LDE5MC41bC0xNC0yOS43M3EtLjE3LS4zNi0uMzYtLjg3Yy0uMTMtLjM1LS4yNy0uNzEtLjQtMS4wOCwwLC4zMi4wNS42Ny4wNiwxLjA2czAsLjcxLDAsMXYyOC42OUgyMTQuNjlWMTMzLjY4aDExLjU3bDEzLjQ5LDI5LjczYy4yOS41OC41NCwxLjE1Ljc2LDEuNjlzLjQxLDEuMTMuNTksMS43NGMuMjItLjYxLjQzLTEuMjEuNjQtMS43OHMuNDQtMS4xMi42OC0xLjY1bDEzLjg1LTI5LjczSDI2N3Y1NS44NkgyNTUuNTFWMTU5LjcyYTgsOCwwLDAsMSwwLS45NGMtLjE0LjMyLS4yOC42NS0uNDIsMXMtLjI5LjY1LS40Mi45MVoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0yODEuNjQsMTQ0LjQxYTYuMzksNi4zOSwwLDAsMS02LjM0LTYuMzQsNiw2LDAsMCwxLDEuODUtNC40Myw2LjE2LDYuMTYsMCwwLDEsNC40OS0xLjgzLDYuMjUsNi4yNSwwLDAsMSw0LjU3LDEuNzksNiw2LDAsMCwxLDEuODEsNC40Nyw2LjMyLDYuMzIsMCwwLDEtNi4zOCw2LjM0Wm0tNS40Nyw0NS4xM1YxNDguNzZoMTF2NDAuNzhaIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMjk2LjI0LDE4OS41NFYxNDguNzZoMTF2My44M2ExMi40OCwxMi40OCwwLDAsMSw0LjczLTMuNTksMTUuODEsMTUuODEsMCwwLDEsNi4zMy0xLjE5cTYuNjYsMCwxMC40MSw0LjEzdDMuNzUsMTEuNTF2MjYuMDloLTExVjE2OHEwLTUuMS0xLjYtNy4zNnQtNS4yMy0yLjI1cS0zLjgzLDAtNS42MiwyLjI5dC0xLjgsNy4xNnYyMS43NVoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0zNTUuODksMTkwLjVxLTgsMC0xMi4zNy01LjY1dC00LjQzLTE1Ljc0QTI3LjA1LDI3LjA1LDAsMCwxLDM0MS4yMywxNThhMTcuNzEsMTcuNzEsMCwwLDEsNS45NC03LjUsMTQuOSwxNC45LDAsMCwxLDguODQtMi42OSwxMC4xNSwxMC4xNSwwLDAsMSw4LjQyLDR2LTE1bDExLTQuOTR2NTcuNjFoLTExdi0zLjM5UTM2MS44NywxOTAuNSwzNTUuODksMTkwLjVaTTM1Ny43MiwxODBhMTAsMTAsMCwwLDAsNC0uNzEsNi42NCw2LjY0LDAsMCwwLDIuNjYtMi4yNHYtMTUuNmE3LjIyLDcuMjIsMCwwLDAtMi45LTIuMjUsOS4xLDkuMSwwLDAsMC0zLjgxLS44Miw2LjU2LDYuNTYsMCwwLDAtNS42NCwyLjc3cS0yLDIuNzctMiw4YTE3LjMzLDE3LjMzLDAsMCwwLC44OCw1Ljk1LDcuNjUsNy42NSwwLDAsMCwyLjU5LDMuNjVBNyw3LDAsMCwwLDM1Ny43MiwxODBaIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNDAzLjM3LDE5MC41YTI0LjA1LDI0LjA1LDAsMCwxLTkuNzQtMS45MiwyMS4zMSwyMS4zMSwwLDAsMS03LjUyLTUuNDYsMjQuMTgsMjQuMTgsMCwwLDEtNC43Ny04LjQ2bDEwLjMtMy44N2ExNy40NywxNy40NywwLDAsMCw1LDYuNCwxMSwxMSwwLDAsMCw3LDIuNDksMTEuMzksMTEuMzksMCwwLDAsNi4zOS0xLjU5LDUuMjMsNS4yMywwLDAsMCwyLjM5LTQuNjNBNC41Nyw0LjU3LDAsMCwwLDQxMSwxNzBhMTIuMTQsMTIuMTQsMCwwLDAtMy44My0yLjM3cS0yLjQ0LTEtNS41OS0yLjA2Yy0yLjA3LS42OS00LjE4LTEuNDYtNi4zLTIuMjlhMjcuNjksMjcuNjksMCwwLDEtNS44Ny0zLjE0LDE0LjIyLDE0LjIyLDAsMCwxLTQuMjktNC43NiwxNC42MiwxNC42MiwwLDAsMS0xLjYxLTcuMTcsMTQuMTksMTQuMTksMCwwLDEsMi4yNS03Ljc2LDE1Ljg4LDE1Ljg4LDAsMCwxLDYuNTQtNS42NCwyMy4zNSwyMy4zNSwwLDAsMSwxMC40LTIuMTIsMjEuNDEsMjEuNDEsMCwwLDEsOC45MywxLjc4LDE4LDE4LDAsMCwxLDYuNDcsNC44MSwxNy43MSwxNy43MSwwLDAsMSwzLjU5LDYuODJsLTEwLjIxLDMuMzlhMTEuNDcsMTEuNDcsMCwwLDAtMy4zNC00LjI3LDExLjY2LDExLjY2LDAsMCwwLTExLjMzLS40Niw0LjE1LDQuMTUsMCwwLDAtMS44NSwzLjY1LDMuNDMsMy40MywwLDAsMCwxLjI1LDIuNjYsMTEuOTQsMTEuOTQsMCwwLDAsMy40OCwyYzEuNDcuNTksMy4xNywxLjIxLDUuMDgsMS44OHEzLjQzLDEuMTYsNi44MiwyLjU1YTI5LjE4LDI5LjE4LDAsMCwxLDYuMTcsMy40MywxNi4zNiwxNi4zNiwwLDAsMSwzLjM3LDIxLjc1LDE3LjI4LDE3LjI4LDAsMCwxLTcuMzYsNS44QTI2LDI2LDAsMCwxLDQwMy4zNywxOTAuNVoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik00MzAuNTQsMjA1Ljc0di01N2gxMXYyLjg4YTEwLjE2LDEwLjE2LDAsMCwxLDguNDYtMy44MywxNS42NywxNS42NywwLDAsMSw5LDIuNTcsMTYuMzMsMTYuMzMsMCwwLDEsNS44Myw3LjM2LDI5LjMsMjkuMywwLDAsMSwyLDExLjQ1LDI3LjI1LDI3LjI1LDAsMCwxLTIuMTMsMTEuMTcsMTcuNTcsMTcuNTcsMCwwLDEtNiw3LjQ2LDE1LjE1LDE1LjE1LDAsMCwxLTguOTMsMi42OCwxMS4zMiwxMS4zMiwwLDAsMS00Ljc3LTEsOS43LDkuNywwLDAsMS0zLjU3LTIuNzl2MTRaTTQ0OC4xMywxODBhNi42Miw2LjYyLDAsMCwwLDUuNzMtMi44M2MxLjM0LTEuODksMi00LjUzLDItNy45NHMtLjY2LTYuMTYtMi04YTYuNjMsNi42MywwLDAsMC01Ljc1LTIuODEsOS4xOSw5LjE5LDAsMCwwLTMuNzUuNyw4LjA2LDguMDYsMCwwLDAtMi44NywyLjE3djE1LjcyYTUuMTcsNS4xNywwLDAsMCwyLjU1LDIuMkE5LjgsOS44LDAsMCwwLDQ0OC4xMywxODBaIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNDg2LDE5MC41cS02LjcsMC0xMC42MS0zLjU5YTEyLjUzLDEyLjUzLDAsMCwxLTMuOTEtOS43LDEyLDEyLDAsMCwxLDIuMDUtNywxMy40MSwxMy40MSwwLDAsMSw1LjczLTQuNjUsMjAuNjUsMjAuNjUsMCwwLDEsOC41NC0xLjY2LDI4LjkyLDI4LjkyLDAsMCwxLDUuMDUuNDRBMTcuNDEsMTcuNDEsMCwwLDEsNDk3LDE2NS42di0yLjQzYTUuNyw1LjcsMCwwLDAtMS44NS00LjYxLDguMSw4LjEsMCwwLDAtNS4zNy0xLjU4LDE5LjA1LDE5LjA1LDAsMCwwLTYuMTYsMS4wOCwyOSwyOSwwLDAsMC02LjUyLDMuMjdsLTMuMzYtOC41YTI5LjI2LDI5LjI2LDAsMCwxLDguMDgtMy43MywzMi4zMywzMi4zMywwLDAsMSw5LTEuMjlxOC41LDAsMTIuNzMsMy45NXQ0LjIzLDExLjgxdjI2SDQ5N3YtMy4xMWExMi43LDEyLjcsMCwwLDEtNC43NiwzQTE4LDE4LDAsMCwxLDQ4NiwxOTAuNVptMi43Mi05LjE4YTEyLjEzLDEyLjEzLDAsMCwwLDQuNDgtLjg0LDExLjU4LDExLjU4LDAsMCwwLDMuODEtMi40M1YxNzRhMTUuMzMsMTUuMzMsMCwwLDAtMy41MS0xLjA4LDIxLjA2LDIxLjA2LDAsMCwwLTMuOTEtLjM2LDEwLjM0LDEwLjM0LDAsMCwwLTUuNDQsMS4yMiwzLjgsMy44LDAsMCwwLTIsMy40MSwzLjQzLDMuNDMsMCwwLDAsMS43MiwzLjA1QTksOSwwLDAsMCw0ODguNzUsMTgxLjMyWiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTUxNi4yNywxODkuNTRWMTQ4Ljc2aDExdjQuMDdhOC4zOCw4LjM4LDAsMCwxLDMuMzctMy41Nyw5LjA5LDkuMDksMCwwLDEsNC44MS0xLjQ1LDEwLjE3LDEwLjE3LDAsMCwxLDcuNjYsMy4yN2wtMS40OCwxMGExMS40NCwxMS40NCwwLDAsMC0zLjM1LTIuMTEsMTAuMTYsMTAuMTYsMCwwLDAtMy41OS0uNiw3LjI0LDcuMjQsMCwwLDAtNCwxLjA2LDYuNjQsNi42NCwwLDAsMC0yLjU0LDMuMDksMTIuNDYsMTIuNDYsMCwwLDAtLjg3LDQuOTF2MjIuMVoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik01NDYuNjgsMTg5LjU0VjEzN2wxMS01LjF2MjcuNjFsMTAuNjktMTAuNzhoMTNsLTEyLjE3LDExLjkzTDU4NCwxODkuNTRINTcyLjA5bC0xMS4wOS0yMS0zLjM1LDMuMjN2MTcuOFoiLz48cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik04Mi4zMSwxMDIuNjgsNDYuNjIsMTkzLjE2bDMyLjA5LDAsMTAuOC0yOC4zOCwzMC42OSw3MC4xNCwxNy00MS44MS0zNi4wNi05MC40OEExMC4xNSwxMC4xNSwwLDAsMCw4Mi4zMSwxMDIuNjhaIi8+PHBhdGggY2xhc3M9ImNscy0yIiBkPSJNMTM2LjMzLDEwMmwtOS40NiwxOS42MywyOS4wNyw3MS41NmgzNi4xN2wtMzcuMjUtOTAuNjNBMTAuMTUsMTAuMTUsMCwwLDAsMTM2LjMzLDEwMloiLz48cGF0aCBjbGFzcz0iY2xzLTMiIGQ9Ik0xNjksNTcuNjFBMjUsMjUsMCwwLDAsMTQ1LjUzLDgwYTI0Ljk0LDI0Ljk0LDAsMCwwLTIzLjYxLTIyLjQyQTI0LjkyLDI0LjkyLDAsMCwwLDE0NS4zOSwzNi4yLDI0Ljg1LDI0Ljg1LDAsMCwwLDE2OSw1Ny42MVoiLz48L3N2Zz4=";
+const WL="data:image/svg+xml;base64,PHN2ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MzAuNjQgMjcxLjE1Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2ZmZjt9PC9zdHlsZT48L2RlZnM+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMjQwLjg2LDE5MC41bC0xNC0yOS43M3EtLjE3LS4zNi0uMzYtLjg3Yy0uMTMtLjM1LS4yNy0uNzEtLjQtMS4wOCwwLC4zMi4wNS42Ny4wNiwxLjA2czAsLjcxLDAsMXYyOC42OUgyMTQuNjlWMTMzLjY4aDExLjU3bDEzLjQ5LDI5LjczYy4yOS41OC41NCwxLjE1Ljc1LDEuNjlzLjQyLDEuMTMuNiwxLjc0Yy4yMi0uNjEuNDMtMS4yMS42NC0xLjc4cy40NC0xLjEyLjY4LTEuNjVsMTMuODQtMjkuNzNIMjY3djU1Ljg2SDI1NS41MVYxNTkuNzJhOCw4LDAsMCwxLDAtLjk0Yy0uMTQuMzItLjI4LjY1LS40Miwxcy0uMjkuNjUtLjQyLjkxWiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTI4MS42NCwxNDQuNDFhNi4zOSw2LjM5LDAsMCwxLTYuMzQtNi4zNCw2LDYsMCwwLDEsMS44NS00LjQzLDYuMTYsNi4xNiwwLDAsMSw0LjQ5LTEuODMsNi4yNyw2LjI3LDAsMCwxLDQuNTcsMS43OSw2LDYsMCwwLDEsMS44MSw0LjQ3LDYuMzIsNi4zMiwwLDAsMS02LjM4LDYuMzRabS01LjQ3LDQ1LjEzVjE0OC43NmgxMXY0MC43OFoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0yOTYuMjQsMTg5LjU0VjE0OC43NmgxMXYzLjgzYTEyLjQ4LDEyLjQ4LDAsMCwxLDQuNzMtMy41OSwxNS44LDE1LjgsMCwwLDEsNi4zMi0xLjE5cTYuNjcsMCwxMC40Miw0LjEzdDMuNzUsMTEuNTF2MjYuMDloLTExVjE2OGMwLTMuNC0uNTQtNS44NS0xLjYtNy4zNnMtMi44MS0yLjI1LTUuMjMtMi4yNS00LjQzLjc2LTUuNjIsMi4yOS0xLjgsMy45Mi0xLjgsNy4xNnYyMS43NVoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0zNTUuODksMTkwLjVxLTgsMC0xMi4zNy01LjY1dC00LjQzLTE1Ljc0QTI3LjIyLDI3LjIyLDAsMCwxLDM0MS4yMiwxNThhMTcuODEsMTcuODEsMCwwLDEsNS45NS03LjUsMTQuODgsMTQuODgsMCwwLDEsOC44NC0yLjY5LDEwLjE1LDEwLjE1LDAsMCwxLDguNDIsNHYtMTVsMTEtNC45NHY1Ny42MWgtMTF2LTMuMzlRMzYxLjg3LDE5MC41LDM1NS44OSwxOTAuNVpNMzU3LjcyLDE4MGExMCwxMCwwLDAsMCw0LS43MSw2LjY0LDYuNjQsMCwwLDAsMi42Ni0yLjI0di0xNS42YTcuMjIsNy4yMiwwLDAsMC0yLjktMi4yNSw5LjEsOS4xLDAsMCwwLTMuODEtLjgyLDYuNTYsNi41NiwwLDAsMC01LjY0LDIuNzdxLTIsMi43Ny0yLDhhMTcuMzMsMTcuMzMsMCwwLDAsLjg4LDUuOTUsNy42NSw3LjY1LDAsMCwwLDIuNTksMy42NUE3LDcsMCwwLDAsMzU3LjcyLDE4MFoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik00MDMuMzYsMTkwLjVhMjQsMjQsMCwwLDEtOS43My0xLjkyLDIxLjMxLDIxLjMxLDAsMCwxLTcuNTItNS40NiwyNC4xOCwyNC4xOCwwLDAsMS00Ljc3LTguNDZsMTAuMy0zLjg3YTE3LjQ3LDE3LjQ3LDAsMCwwLDUsNi40LDExLDExLDAsMCwwLDcsMi40OSwxMS40MSwxMS40MSwwLDAsMCw2LjM5LTEuNTksNS4yMyw1LjIzLDAsMCwwLDIuMzktNC42M0E0LjU3LDQuNTcsMCwwLDAsNDExLDE3MGExMi4xOSwxMi4xOSwwLDAsMC0zLjg0LTIuMzdxLTIuNDMtMS01LjU4LTIuMDZjLTIuMDgtLjY5LTQuMTgtMS40Ni02LjMtMi4yOWEyNy42OSwyNy42OSwwLDAsMS01Ljg3LTMuMTQsMTQuMjIsMTQuMjIsMCwwLDEtNC4yOS00Ljc2LDE0LjUxLDE0LjUxLDAsMCwxLTEuNjEtNy4xNywxNC4xOSwxNC4xOSwwLDAsMSwyLjI1LTcuNzYsMTUuODIsMTUuODIsMCwwLDEsNi41NC01LjY0LDIzLjM1LDIzLjM1LDAsMCwxLDEwLjQtMi4xMiwyMS40MSwyMS40MSwwLDAsMSw4LjkzLDEuNzgsMTgsMTgsMCwwLDEsNi40Nyw0LjgxLDE3LjcxLDE3LjcxLDAsMCwxLDMuNTksNi44MmwtMTAuMjIsMy4zOWExMS4zNCwxMS4zNCwwLDAsMC0zLjMzLTQuMjcsMTEuNjYsMTEuNjYsMCwwLDAtMTEuMzMtLjQ2LDQuMTUsNC4xNSwwLDAsMC0xLjg1LDMuNjUsMy40MywzLjQzLDAsMCwwLDEuMjUsMi42NiwxMiwxMiwwLDAsMCwzLjQ3LDJjMS40OC41OSwzLjE4LDEuMjEsNS4wOSwxLjg4cTMuNDMsMS4xNiw2LjgyLDIuNTVhMjkuNDMsMjkuNDMsMCwwLDEsNi4xNywzLjQzLDE2LjM2LDE2LjM2LDAsMCwxLDMuMzcsMjEuNzUsMTcuMjgsMTcuMjgsMCwwLDEtNy4zNiw1LjhBMjYuMDYsMjYuMDYsMCwwLDEsNDAzLjM2LDE5MC41WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTQzMC41MywyMDUuNzR2LTU3aDExdjIuODhhMTAuMTYsMTAuMTYsMCwwLDEsOC40Ni0zLjgzLDE1LjY5LDE1LjY5LDAsMCwxLDksMi41NywxNi4zMywxNi4zMywwLDAsMSw1LjgzLDcuMzYsMjkuMywyOS4zLDAsMCwxLDIsMTEuNDUsMjcuMjUsMjcuMjUsMCwwLDEtMi4xMywxMS4xNywxNy41NywxNy41NywwLDAsMS02LDcuNDYsMTUuMTUsMTUuMTUsMCwwLDEtOC45MywyLjY4LDExLjI5LDExLjI5LDAsMCwxLTQuNzctMSw5LjcsOS43LDAsMCwxLTMuNTctMi43OXYxNFpNNDQ4LjEzLDE4MGE2LjYyLDYuNjIsMCwwLDAsNS43My0yLjgzYzEuMzQtMS44OSwyLTQuNTMsMi03Ljk0cy0uNjctNi4xNi0yLThhNi42MSw2LjYxLDAsMCwwLTUuNzQtMi44MSw5LjE5LDkuMTksMCwwLDAtMy43NS43LDguMDYsOC4wNiwwLDAsMC0yLjg3LDIuMTd2MTUuNzJhNS4xMiw1LjEyLDAsMCwwLDIuNTUsMi4yQTkuOCw5LjgsMCwwLDAsNDQ4LjEzLDE4MFoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik00ODYsMTkwLjVxLTYuNywwLTEwLjYxLTMuNTlhMTIuNTMsMTIuNTMsMCwwLDEtMy45MS05LjcsMTIsMTIsMCwwLDEsMi4wNS03LDEzLjQxLDEzLjQxLDAsMCwxLDUuNzMtNC42NSwyMC42NSwyMC42NSwwLDAsMSw4LjU0LTEuNjYsMjguNzIsMjguNzIsMCwwLDEsNSwuNDRBMTcuMzYsMTcuMzYsMCwwLDEsNDk3LDE2NS42di0yLjQzYTUuNyw1LjcsMCwwLDAtMS44NS00LjYxLDguMSw4LjEsMCwwLDAtNS4zNy0xLjU4LDE5LjA1LDE5LjA1LDAsMCwwLTYuMTYsMS4wOCwyOS4zLDI5LjMsMCwwLDAtNi41MywzLjI3bC0zLjM1LTguNWEyOS4yNiwyOS4yNiwwLDAsMSw4LjA4LTMuNzMsMzIuMzMsMzIuMzMsMCwwLDEsOS0xLjI5cTguNSwwLDEyLjczLDMuOTV0NC4yMywxMS44MXYyNkg0OTd2LTMuMTFhMTIuNywxMi43LDAsMCwxLTQuNzYsM0ExOCwxOCwwLDAsMSw0ODYsMTkwLjVabTIuNzEtOS4xOGExMi4xNCwxMi4xNCwwLDAsMCw0LjQ5LS44NCwxMS41OCwxMS41OCwwLDAsMCwzLjgxLTIuNDNWMTc0YTE1LjMzLDE1LjMzLDAsMCwwLTMuNTEtMS4wOCwyMS4wNiwyMS4wNiwwLDAsMC0zLjkxLS4zNiwxMC4zNCwxMC4zNCwwLDAsMC01LjQ0LDEuMjIsMy44LDMuOCwwLDAsMC0yLDMuNDEsMy40MywzLjQzLDAsMCwwLDEuNzIsMy4wNUE4LjkzLDguOTMsMCwwLDAsNDg4Ljc0LDE4MS4zMloiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik01MTYuMjcsMTg5LjU0VjE0OC43NmgxMXY0LjA3YTguNDYsOC40NiwwLDAsMSwzLjM4LTMuNTcsOS4wOCw5LjA4LDAsMCwxLDQuOC0xLjQ1LDEwLjE0LDEwLjE0LDAsMCwxLDcuNjYsMy4yN2wtMS40NywxMGExMS40NCwxMS40NCwwLDAsMC0zLjM1LTIuMTEsMTAuMTYsMTAuMTYsMCwwLDAtMy41OS0uNiw3LjI0LDcuMjQsMCwwLDAtNCwxLjA2LDYuNjQsNi42NCwwLDAsMC0yLjU0LDMuMDksMTIuNDYsMTIuNDYsMCwwLDAtLjg4LDQuOTF2MjIuMVoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik01NDYuNjgsMTg5LjU0VjEzN2wxMS01LjF2MjcuNjFsMTAuNjktMTAuNzhoMTNsLTEyLjE3LDExLjkzTDU4NCwxODkuNTRINTcyLjA5bC0xMS4wOS0yMS0zLjM1LDMuMjN2MTcuOFoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik04Mi4zMSwxMDIuNjgsNDYuNjIsMTkzLjE2bDMyLjA5LDAsMTAuOC0yOC4zOCwzMC42OSw3MC4xNCwxNy00MS44MS0zNi4wNi05MC40OEExMC4xNSwxMC4xNSwwLDAsMCw4Mi4zMSwxMDIuNjhaIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTM2LjMzLDEwMmwtOS40NiwxOS42MywyOS4wNyw3MS41NmgzNi4xN2wtMzcuMjUtOTAuNjNBMTAuMTUsMTAuMTUsMCwwLDAsMTM2LjMzLDEwMloiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xNjksNTcuNjFBMjUsMjUsMCwwLDAsMTQ1LjUzLDgwYTI1LDI1LDAsMCwwLTIzLjYxLTIyLjQyQTI0LjkyLDI0LjkyLDAsMCwwLDE0NS4zOSwzNi4yLDI0Ljg1LDI0Ljg1LDAsMCwwLDE2OSw1Ny42MVoiLz48L3N2Zz4=";
+
+const slides=[{"type": "cover"}, {"v": "dark", "n": "Paul O.A.", "q": "This course has changed my mentality. I now know and understand myself better. I can make better decisions by listening to myself and trusting my judgment. I've also learned the importance of forgiving myself and celebrating my progress."}, {"v": "lite", "n": "Nafisat F.A.", "q": "The knowledge gained was practical, insightful, and highly impactful. I feel more confident and better equipped to apply what I've learned. Grateful for the opportunity and looking forward to putting these skills into action."}, {"v": "mid", "n": "Anonymous", "q": "I was a victim of wrong decisions at some point in my life which had affected my progress so much that I had given up. This course has widened my knowledge. I have seen reasons to forgive myself and start making high quality intuitive decisions."}, {"v": "dark", "n": "Ayomide T.A.", "q": "The entire modules helped reshape my perspective on decision-making, self-worth, and self-awareness. Now I can make the right decisions using the knowledge garnered."}, {"v": "lite", "n": "Sulaiman A.N.", "q": "It is a highly impactful session, friendly, concise, and coming at the right time in my personal life. The lessons will guide me in my day-to-day activities \u2014 career, religion, and personal life \u2014 towards making the right and decisive decisions."}, {"v": "mid", "n": "Fatanmi O.O.", "q": "The course truly exposed my strengths and weaknesses in decision making. It rebranded me on how to use my intuition and past experiences to make very good decisions for a purposeful future."}, {"v": "dark", "n": "Aderibigbe O.A.", "q": "This program opened my eyes to simple practical steps I can take to navigate each day. It has empowered me to celebrate myself and build self trust. Going forward, I can picture and get the future I desire."}, {"v": "lite", "n": "Kikelomo O.A.", "q": "An eye opener on my behavioural attitude to work and personal life. I've learnt a lot and shifted my perspective \u2014 how to function at work, heal from past events, appreciate myself for present growth and focus on a better future."}, {"v": "mid", "n": "Vivian O.", "q": "The course is genuinely educative, reformative and positively impactful. It has enriched my personal attitude towards decision making, and reminded me of the need to be kind to myself as I journey through life."}, {"v": "dark", "n": "Raji O.", "q": "The content is deeply insightful, the delivery is highly engaging, the lessons are practical, and the timing is thoughtfully structured."}, {"type": "cta"}];
+const TOTAL=slides.length;
+let cur=0;
+
+function stars(n){
+  return Array.from({length:5},(_,i)=>`<span class="star-${i<n?'on':'off'}">★</span>`).join('');
+}
+
+function buildCard(s){
+  if(s.type==='cover') return `
+    <div class="slide cover" id="activeSlide">
+      <div class="dots-bg"></div>
+      <div class="cover-geo"></div>
+      <div class="inner" style="position:relative;z-index:1;">
+        <img src="${DL}" class="logo-img" alt="MindSpark"/>
+        <div class="cover-main">
+          <div class="cover-eye">Participant voices</div>
+          <div class="cover-h">What they<br>said about<br><span>the programme</span></div>
+          <div class="cover-div"></div>
+          <div class="cover-sub">Real feedback from Oyo State Government staff on the Decision-Making Masterclass.</div>
+          <div class="cover-pill">Swipe to read</div>
+        </div>
+        <div class="cover-foot">OYO STATE · CAPACITY DEVELOPMENT INITIATIVE · 2026</div>
+      </div>
+    </div>`;
+
+  if(s.type==='cta') return `
+    <div class="slide cta" id="activeSlide">
+      <div class="cta-inner">
+        <img src="${WL}" class="logo-img" alt="MindSpark"/>
+        <div>
+          <div class="cta-tag">Ready to start something?</div>
+          <div class="cta-h">Your decisions<br>shape your<br>future.</div>
+          <div class="cta-div"></div>
+          <div class="cta-sub">Join the MindSpark Decision-Making Masterclass and transform how you think, decide, and lead.</div>
+        </div>
+        <div class="cta-bot">
+          <div class="cta-url">mindspark.one</div>
+          <div class="cta-tagline">Start something...</div>
+        </div>
+      </div>
+    </div>`;
+
+  const isDark=s.v!=='lite';
+  const logo=isDark?DL:LL;
+  return `
+    <div class="slide ${s.v}" id="activeSlide">
+      ${s.v!=='lite'?'<div class="dots-bg"></div>':''}
+      <div class="accent"></div>
+      <div class="inner">
+        <img src="${logo}" class="logo-img" alt="MindSpark"/>
+        <div class="qmark">"</div>
+        <div class="qtext">${s.q}</div>
+        <div class="divider"></div>
+        <div class="bottom">
+          <div>
+            <div class="author-name">${s.n}</div>
+            <div class="author-org">Oyo State Civil Service</div>
+          </div>
+          <div class="rating">
+            <div class="stars">${stars(5)}</div>
+            <div class="rlabel">Very Satisfied</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+const slideEl=document.getElementById('slideEl');
+const pipsEl=document.getElementById('pips');
+for(let i=0;i<TOTAL;i++){
+  const p=document.createElement('div');
+  p.className='pip'+(i===0?' on':'');
+  p.onclick=(()=>{const x=i;return()=>{cur=x;render();}})();
+  pipsEl.appendChild(p);
+}
+
+function render(){
+  slideEl.innerHTML=buildCard(slides[cur]);
+  document.getElementById('ctr').textContent=(cur+1)+' / '+TOTAL;
+  document.getElementById('bp').disabled=cur===0;
+  document.getElementById('bn').disabled=cur===TOTAL-1;
+  document.querySelectorAll('.pip').forEach((p,i)=>p.classList.toggle('on',i===cur));
+}
+function go(d){cur=Math.max(0,Math.min(TOTAL-1,cur+d));render();}
+render();
+
+async function downloadAll(){
+  const btn=document.getElementById('dlBtn');
+  const prog=document.getElementById('prog');
+  btn.disabled=true;
+  const saved=cur;
+  for(let i=0;i<TOTAL;i++){
+    cur=i; render();
+    prog.textContent=`Capturing slide ${i+1} of ${TOTAL}...`;
+    await new Promise(r=>setTimeout(r,300));
+    const el=document.getElementById('activeSlide');
+    const canvas=await html2canvas(el,{
+      scale:3,
+      useCORS:true,
+      allowTaint:true,
+      backgroundColor:null,
+      width:360,
+      height:450,
+      logging:false
+    });
+    const link=document.createElement('a');
+    link.download=`MindSpark_Carousel_Slide_${String(i+1).padStart(2,'0')}.png`;
+    link.href=canvas.toDataURL('image/png');
+    link.click();
+    await new Promise(r=>setTimeout(r,400));
+  }
+  cur=saved; render();
+  prog.textContent='All 12 slides downloaded!';
+  btn.disabled=false;
+  setTimeout(()=>prog.textContent='',3000);
+}
+</script>
+</body>
+</html>
